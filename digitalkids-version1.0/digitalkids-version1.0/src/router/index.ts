@@ -5,6 +5,7 @@ import EncyclopediaView from '../views/encyclopedia/EncyclopediaView.vue'
 import HealthView from '../views/health/HealthView.vue'
 import PlaygroundView from '../views/playground/Playground.vue'
 import AdminDashboard from '../views/administrator/ad_main.vue'
+import AiKnowledge from '@/views/playground/AiKnowledge.vue';
 
 const routes = [ // 路由配置
   {
@@ -178,6 +179,12 @@ const routes = [ // 路由配置
     path: '/playground',
     name: 'playground',
     component: PlaygroundView,
+    meta: { requiresAuth: false },
+  },
+      {
+    path: '/playground/ai-knowledge',
+    name: 'ai-knowledge',
+    component:AiKnowledge,
     meta: { requiresAuth: false },
   },
   {

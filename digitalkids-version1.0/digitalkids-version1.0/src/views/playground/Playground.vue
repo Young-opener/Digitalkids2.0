@@ -36,6 +36,24 @@
             </router-link>
             <div class="card-border"></div>
           </div>
+
+            <div class="feature-card tilt-card"
+            @mouseenter="startTiltEffect($event)"
+            @mouseleave="stopTiltEffect($event)"
+            @mousemove="handleTiltMove($event)"
+          >
+            <div class="card-icon">
+              <img src="https://img.icons8.com/color/96/000000/artificial-intelligence.png" alt="AI" class="w-16 h-16">
+            </div>
+            <h3 class="card-title">AI科普知识</h3>
+            <p class="card-description">了解人工智能的基本原理与应用，探索AI如何改变我们的生活与学习方式</p>
+            <router-link to="/playground/ai-knowledge" class="card-link">
+              探索知识
+              <i class="fas fa-chevron-right ml-1"></i>
+            </router-link>
+            <div class="card-border"></div>
+          </div>
+
           <div class="feature-card tilt-card"
             @mouseenter="startTiltEffect($event)"
             @mouseleave="stopTiltEffect($event)"
