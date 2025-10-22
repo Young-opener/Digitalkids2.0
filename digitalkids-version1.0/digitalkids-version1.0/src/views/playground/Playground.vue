@@ -93,10 +93,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
-
-const router = useRouter();
+import { onMounted } from 'vue';
 
 const startTiltEffect = (event: MouseEvent) => {
   const target = event.currentTarget as HTMLElement;
