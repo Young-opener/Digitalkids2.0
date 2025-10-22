@@ -26,6 +26,22 @@
             @mousemove="handleTiltMove($event)"
           >
             <div class="card-icon">
+              <img src="https://img.icons8.com/color/96/000000/museum.png" alt="Museum" class="w-16 h-16">
+            </div>
+            <h3 class="card-title">红旅广场</h3>
+            <p class="card-description">走进红色文化与研学活动的互动广场，寓教于乐</p>
+            <router-link to="/playground/honglv" class="card-link">
+              进入广场
+              <i class="fas fa-chevron-right ml-1"></i>
+            </router-link>
+            <div class="card-border"></div>
+          </div>
+          <div class="feature-card tilt-card"
+            @mouseenter="startTiltEffect($event)"
+            @mouseleave="stopTiltEffect($event)"
+            @mousemove="handleTiltMove($event)"
+          >
+            <div class="card-icon">
               <img src="https://img.icons8.com/color/96/000000/brain.png" alt="Brain" class="w-16 h-16">
             </div>
             <h3 class="card-title">心理测评问卷</h3>

@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'; 
+import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import HomeView from '../views/home/HomeView.vue'
 import EncyclopediaView from '../views/encyclopedia/EncyclopediaView.vue'
@@ -93,7 +93,7 @@ const routes = [ // 路由配置
     redirect: '/mall/recommend',
     children: [
       {
-        path: 'recommend', 
+        path: 'recommend',
         name: 'MallRecommend',
         component: () => import('@/views/mall/RecommendView.vue'),
         meta: { requiresAuth: false },
@@ -187,6 +187,33 @@ const routes = [ // 路由配置
     meta: { requiresAuth: false },
   },
   {
+    path: '/playground/honglv',
+    name: 'HongLvSquare',
+    component: () => import('@/views/playground/HongLvSquare.vue'),
+    meta: { requiresAuth: false },
+    redirect: '/playground/honglv/themes',
+    children: [
+      {
+        path: 'themes',
+        name: 'HongLvThemes',
+        component: () => import('@/views/playground/HongLvThemes.vue'),
+        meta: { requiresAuth: false },
+      },
+      {
+        path: 'study',
+        name: 'HongLvStudy',
+        component: () => import('@/views/playground/HongLvStudy.vue'),
+        meta: { requiresAuth: false },
+      },
+      {
+        path: 'quiz',
+        name: 'HongLvQuiz',
+        component: () => import('@/views/playground/HongLvQuiz.vue'),
+        meta: { requiresAuth: false },
+      }
+    ]
+  },
+  {
     path: '/playground/controller',
     name: 'Controller',
     meta: { requiresAuth: false },
@@ -211,7 +238,7 @@ const router = createRouter({
 // 导航守卫
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore();
-  
+
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     next({ name: 'Login' });
   } else {
