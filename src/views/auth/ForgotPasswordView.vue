@@ -10,7 +10,7 @@
           <div class="logo-container">
             <div class="orbit-element"></div>
             <div class="logo w-24 h-24 animate-float">
-              <img src="@/assets/智塑童程.png" alt="智塑童程" class="w-full h-full object-contain" />
+              <img :src="brandLogo" alt="智萌纪元" class="w-full h-full object-contain" @error="onLogoError" />
             </div>
           </div>
         </div>
@@ -60,7 +60,7 @@
           
           <button 
             type="submit" 
-            class="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white py-3 rounded-full font-medium hover:opacity-90 transition"
+            class="w-full bg-gradient-to-r from-cyan-500 to-emerald-500 text-white py-3 rounded-full font-medium hover:opacity-90 transition"
             :disabled="loading"
           >
             {{ loading ? '验证中...' : '验证' }}
@@ -75,6 +75,8 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { showNotification } from '../../utils/notification';
+// @ts-ignore
+import oldLogo from '../../assets/智塑童程.png';
 
 const router = useRouter();
 
@@ -82,6 +84,14 @@ const phone = ref('');
 const verificationCode = ref('');
 const loading = ref(false);
 const countdown = ref(0);
+const brandLogo = ref('/images/logo/zmjy-logo.png');
+const onLogoError = (e: Event) => {
+  const img = e.target as HTMLImageElement;
+  if (img && img.src !== (oldLogo as unknown as string)) {
+    img.onerror = null;
+    img.src = oldLogo as unknown as string;
+  }
+};
 
 const sendVerificationCode = () => {
   if (!phone.value) {
@@ -204,6 +214,11 @@ const handleVerify = () => {
   background-color: rgba(255, 255, 255, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.125);
   box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+}
+
+button[type="submit"] {
+  background: linear-gradient(135deg, #06B6D4 0%, #22C55E 100%);
+  transition: all 0.3s ease;
 }
 
 .input-field {

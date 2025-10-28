@@ -9,7 +9,7 @@
           <div class="logo-container">
             <div class="orbit-element"></div>
             <div class="logo w-24 h-24 animate-float">
-              <img src="@/assets/智塑童程.png" alt="智塑童程" class="w-full h-full object-contain" />
+              <img :src="brandLogo" alt="智萌纪元" class="w-full h-full object-contain" @error="onLogoError" />
             </div>
           </div>
         </div>
@@ -85,7 +85,7 @@
           </div>
           <button 
             type="submit" 
-            class="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white py-3 rounded-full font-medium hover:opacity-90 transition"
+            class="w-full bg-gradient-to-r from-cyan-500 to-emerald-500 text-white py-3 rounded-full font-medium hover:opacity-90 transition"
             :disabled="loading"
           >
             {{ loading ? '登录中...' : '登录' }}
@@ -111,6 +111,8 @@ import { showNotification } from '../../utils/notification';
 // @ts-ignore
 import LoadingAnimation from '../../components/LoadingAnimation.vue';
 import { login as apiLogin, sendVerificationCode as apiSendVerificationCode } from '../../api/user';
+// @ts-ignore - 静态资源类型声明可能缺失
+import oldLogo from '../../assets/智塑童程.png';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -122,6 +124,14 @@ const showPassword = ref(false);
 const loading = ref(false);
 const showLoading = ref(false);
 const countdown = ref(0);
+const brandLogo = ref('/images/logo/zmjy-logo.png');
+const onLogoError = (e: Event) => {
+  const img = e.target as HTMLImageElement;
+  if (img && img.src !== (oldLogo as unknown as string)) {
+    img.onerror = null;
+    img.src = oldLogo as unknown as string;
+  }
+};
 
 const togglePassword = () => {
   showPassword.value = !showPassword.value;
@@ -287,7 +297,7 @@ const handleLogin = async () => {
 }
 
 button[type="submit"] {
-  background: linear-gradient(135deg, #3B82F6 0%, #9333EA 100%);
+  background: linear-gradient(135deg, #06B6D4 0%, #22C55E 100%);
   transition: all 0.3s ease;
 }
 
