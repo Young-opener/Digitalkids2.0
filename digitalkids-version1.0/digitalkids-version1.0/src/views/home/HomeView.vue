@@ -133,6 +133,7 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+// @ts-ignore
 import RecommendedArticles from '@/components/home/RecommendedArticles.vue';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -357,13 +358,18 @@ section.visible {
 }
 
 .hero-section {
-  background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+  background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 50%, #bfdbfe 100%);
   padding: 140px 0 100px;
   position: relative;
   overflow: hidden;
   opacity: 1;
   transform: none;
   transition: none;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-20px); }
 }
 
 .hero-content {
@@ -643,7 +649,7 @@ section.visible {
 
 .features-section {
   position: relative;
-  background-color: white;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
   z-index: 2;
 }
 
@@ -655,24 +661,36 @@ section.visible {
 }
 
 .feature-card {
-  background: white;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 244, 255, 0.9) 100%);
   border-radius: 12px;
   padding: 2rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 10px 30px rgba(99, 102, 241, 0.08);
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  border: 1px solid #f3f4f6;
+  border: 1px solid rgba(99, 102, 241, 0.1);
   transform-style: preserve-3d;
   perspective: 1000px;
 }
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100px;
+  height: 100px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.05) 0%, transparent 70%);
+  pointer-events: none;
+}
+
 
 .feature-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
-  border-color: rgba(65, 184, 131, 0.2);
+  box-shadow: 0 15px 35px rgba(99, 102, 241, 0.15);
+  border-color: rgba(99, 102, 241, 0.2);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 1) 0%, rgba(245, 247, 255, 0.95) 100%);
 }
 
 .feature-tag {

@@ -446,18 +446,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, onBeforeUnmount, reactive, watch, nextTick } from 'vue'
+import { ref, onMounted, computed, onBeforeUnmount, reactive } from 'vue'
 import { 
-  ArrowLeft, ArrowRight, ZoomIn, ZoomOut, Close, Position,
-  View, MagicStick, Compass, Notification, User, Link, ScaleToOriginal, Histogram, WarningFilled
+  ArrowLeft, ArrowRight, ZoomIn, ZoomOut, Close, Position, WarningFilled
 } from '@element-plus/icons-vue'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import axios from 'axios'
+  import axios from 'axios'
 import { ElMessage, ElMessageBox, FormRules } from 'element-plus'
 
 const activeTab = ref('model')
+const useRobotImage = ref(true)
+const robotImage = ref('/images/robot-ai-1.jpg')
 const kidsList = ref<any[]>([])
 const selectedKidId = ref(0)
 
@@ -478,9 +479,6 @@ const submittedParts = reactive({
 
 const showAiResponse = ref(false)
 const aiResponseContent = ref('')
-const loadingAiResponse = ref(false)
-const streamComplete = ref(false)
-const aiSessionId = ref('')
 
 const submittingForm = ref(false)
 
@@ -755,7 +753,7 @@ const submitHealthData = async () => {
         .then(() => submittedParts.rightFoot = true)
         .catch(error => errors.push(`右脚: ${error.message}`))
     ]
-    await Promise.allSettled(submitPromises)
+    await Promise.all(submitPromises)
     if (errors.length === 0) {
       ElMessage.success('健康数据提交成功')
     } else {
@@ -822,7 +820,7 @@ const submitPartData = async (url: string, data: any) => {
 }
 
 const modelCanvas = ref<HTMLElement | null>(null)
-const growthCanvas = ref<HTMLElement | null>(null)
+// removed unused growthCanvas
 const selectedPart = ref('')
 const showHealthInfo = ref(false)
 const showModelInfo = ref(false)
@@ -1043,8 +1041,8 @@ const defaultModelPartInfo: ModelPartInfoMap = {
     recommendation: '建议每日做肩部环绕运动10分钟，避免单侧背包过重。'
   }
 }
-const timelineValue = ref(4) 
-const growthRecords = [
+const timelineValue = ref(4) // eslint-disable-line @typescript-eslint/no-unused-vars
+const growthRecords = [ // eslint-disable-line @typescript-eslint/no-unused-vars
   { 
     age: '1岁', 
     height: 75, 
@@ -1123,15 +1121,8 @@ const growthRecords = [
     chestPercentile: '82%'
   }
 ]
-const growthMetrics = [
-  { id: 'height', title: '身高', unit: 'cm', icon: 'ScaleToOriginal' },
-  { id: 'weight', title: '体重', unit: 'kg', icon: 'Histogram' },
-  { id: 'head', title: '头围', unit: 'cm', icon: 'User' },
-  { id: 'chest', title: '胸围', unit: 'cm', icon: 'Link' }
-]
-const currentGrowthRecord = computed(() => {
-  return growthRecords[timelineValue.value]
-})
+// simplified: remove unused growthMetrics icons and structure
+// removed unused currentGrowthRecord
 const selectedPartInfo = computed(() => {
   return { 
     name: selectedPart.value ? getPartName(selectedPart.value) : '', 
@@ -1261,19 +1252,12 @@ const fetchHealthData = async (kidId: number) => {
 
 const modelLoading = ref(false)
 const modelLoadError = ref(false)
-let modelLoadTimeout: NodeJS.Timeout | null = null
+let modelLoadTimeout: number | null = null
 
 const clickPosition = ref({ x: 0, y: 0 })
-const modelInfoPosition = computed(() => {
-  return {
-    position: 'absolute',
-    left: `${clickPosition.value.x + 20}px`,
-    top: `${clickPosition.value.y - 200}px`
-  }
-})
+// removed unused computed modelInfoPosition
 
-const typingAiResponse = ref('')
-const isTyping = ref(false)
+// removed unused typing state
 const hoveredPart = ref('')
 const showHoverCard = ref(false)
 const hoverPosition = ref({ x: 0, y: 0 })
@@ -1282,7 +1266,7 @@ const hoverPartInfo = ref<any>({
   data: {},
   recommendation: ''
 })
-const hoverTimeout = ref<NodeJS.Timeout | null>(null)
+const hoverTimeout = ref<number | null>(null)
 
 const initModelInteraction = (modelObj: THREE.Object3D) => {
   if (!modelCanvas.value || !renderer || !camera) return
@@ -1358,7 +1342,7 @@ const initModelInteraction = (modelObj: THREE.Object3D) => {
         if (hoverTimeout.value) {
           clearTimeout(hoverTimeout.value)
         }
-        hoverTimeout.value = setTimeout(() => {
+        hoverTimeout.value = window.setTimeout(() => {
           hoveredPart.value = partId
           hoverPosition.value = { x: event.clientX, y: event.clientY }
           showHoverCard.value = true
@@ -1369,7 +1353,7 @@ const initModelInteraction = (modelObj: THREE.Object3D) => {
       if (hoverTimeout.value) {
         clearTimeout(hoverTimeout.value)
       }
-      hoverTimeout.value = setTimeout(() => {
+      hoverTimeout.value = window.setTimeout(() => {
         showHoverCard.value = false
       }, 100)
     }
@@ -1425,7 +1409,7 @@ const highlightBodyPart = (part: THREE.Object3D | null) => {
 const closeModelInfo = () => {
   showModelInfo.value = false
   showAiResponse.value = false
-  typingAiResponse.value = ''
+  // 清空AI响应缓冲（组件当前不再使用打字机效果）
   if (controls) controls.enabled = true
 }
 
@@ -1434,20 +1418,7 @@ const closeHealthInfo = () => {
   if (controls) controls.enabled = true
 }
 
-// 实现打字机效果
-const simulateTypingEffect = async (fullText: string) => {
-  isTyping.value = true
-  typingAiResponse.value = ''
-  aiResponseContent.value = ''
-  const allChars = fullText.split('')
-  for (let i = 0; i < allChars.length; i++) {
-    typingAiResponse.value += allChars[i]
-    aiResponseContent.value = typingAiResponse.value
-    await new Promise(resolve => setTimeout(resolve, 30))
-  }
-  
-  isTyping.value = false
-}
+// removed unused typing simulation helper
 
 const onWindowResize = () => {
   if (!camera || !renderer || !modelCanvas.value) return
@@ -1457,7 +1428,7 @@ const onWindowResize = () => {
 }
 
 const isModelRotating = ref(false)
-const rotationTimeout = ref<NodeJS.Timeout | null>(null)
+const rotationTimeout = ref<number | null>(null)
 
 const rotateModel = (direction: 'left' | 'right') => {
   if (!model) return
@@ -1472,7 +1443,7 @@ const rotateModel = (direction: 'left' | 'right') => {
     model.rotation.y += rotationSpeed
   }
 
-  rotationTimeout.value = setTimeout(() => {
+  rotationTimeout.value = window.setTimeout(() => {
     isModelRotating.value = false
   }, 500) // 500ms后认为旋转停止
 }
@@ -1502,7 +1473,7 @@ const zoomModel = (direction: 'in' | 'out') => {
 
 const showZoomFeedback = (message: string) => {
   zoomFeedback.value = message
-  setTimeout(() => {
+  window.setTimeout(() => {
     zoomFeedback.value = ''
   }, 1000)
 }
@@ -1525,17 +1496,7 @@ const animate = () => {
   renderer!.render(scene!, camera!)
 }
 
-const getCurrentMetricValue = (metricId: string) => {
-  return (currentGrowthRecord.value as any)[metricId]
-}
-
-const getCurrentMetricPercentile = (metricId: string) => {
-  return (currentGrowthRecord.value as any)[`${metricId}Percentile`]
-}
-
-const updateGrowthRecord = () => {
-  console.log(`更新到年龄: ${currentGrowthRecord.value.age}`)
-}
+// removed unused helpers for growth metrics
 
 const retryLoadModel = () => {
   if (!selectedKidId.value) {
@@ -1609,12 +1570,12 @@ onMounted(() => {
   modelPartInfo.value = defaultModelPartInfo;
   initThreeJS()
   fetchKidsList()
-  setTimeout(() => {
+  window.setTimeout(() => {
     const selectedKid = kidsList.value.find(kid => kid.isSelected)
     if (selectedKid) {
       fetchHealthData(selectedKid.id)
     }
-  }, 500) // 延迟一点以确保已加载
+  }, 500)
 })
 
 onBeforeUnmount(() => {
@@ -1639,6 +1600,13 @@ onBeforeUnmount(() => {
   if (controls) {
     controls.dispose()
   }
+  // @ts-ignore
+  if (window.__robotTimer) {
+    // @ts-ignore
+    clearInterval(window.__robotTimer)
+    // @ts-ignore
+    window.__robotTimer = null
+  }
 })
 
 const loadModel = (modelPath : any) => {
@@ -1648,7 +1616,7 @@ const loadModel = (modelPath : any) => {
     clearTimeout(modelLoadTimeout)
   }
   
-  modelLoadTimeout = setTimeout(() => {
+  modelLoadTimeout = window.setTimeout(() => {
     if (modelLoading.value) {
       modelLoading.value = false
       modelLoadError.value = true
@@ -1659,9 +1627,6 @@ const loadModel = (modelPath : any) => {
     scene.remove(model)
     model = null
     renderer?.renderLists.dispose()
-    if (window.gc) {
-      window.gc()
-    }
   }
   const loader = new GLTFLoader()
   try {
@@ -1708,10 +1673,10 @@ const loadModel = (modelPath : any) => {
         animate()
       }
     }, 
-    (xhr) => {
-      const loadingProgress = Math.floor((xhr.loaded / xhr.total) * 100)
+    (_xhr) => {
+      // progress noop
     },
-    (error) => {
+    (_error) => {
       if (modelLoadTimeout) {
         clearTimeout(modelLoadTimeout)
         modelLoadTimeout = null
@@ -1727,7 +1692,7 @@ const loadModel = (modelPath : any) => {
     ElMessage.error('模型加载发生异常，将尝试加载默认模型')
   }
 }
-import api from '@/api/axios'
+import api from '../../../api/axios'
 
 const fetchPartData = async (partName: string, kidId: number) => {
   if (!kidId) return null

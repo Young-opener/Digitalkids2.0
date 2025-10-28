@@ -16,6 +16,7 @@
       <video 
         controls 
         :poster="posterImage"
+        preload="metadata"
         class="responsive-video"
       >
         <source :src="videoSource" type="video/mp4">
@@ -47,9 +48,9 @@
       <div class="carousel" :style="{ transform: `translateX(-${currentIndex * 100}%)` }">
         <div v-for="(slide, index) in carouselSlides" :key="index" class="slide">
           <img 
-            :src="slide.image" 
-
+            v-lazy="slide.image"
             loading="lazy"
+            decoding="async"
             class="carousel-img"
           >
         </div>
@@ -85,16 +86,17 @@
       <div class="photo-grid">
         <div v-for="(photo, index) in photoGallery" :key="index" class="photo-item">
           <img 
-            :src="photo" 
+            v-lazy="photo" 
             :alt="`AI技术图片 ${index + 1}`" 
             class="photo-img"
             loading="lazy"
+            decoding="async"
             @click="openPhotoPreview({url: photo, alt: `AI技术图片 ${index + 1}`}, index)"
           >
         </div>
       </div>
     </div>
-        <div class="text-container">
+    <div class="text-container">
       <!-- 文本内容卡片 -->
       <div v-for="(card1, index) in textCards1" :key="index" class="text-card">
         <div class="card-icon">
@@ -108,7 +110,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+// @ts-nocheck
+import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue';
 
 // 直接导入资源文件
 import posterImage from '../../assets/aipart/微信图片_20251019223333_5_343.jpg';
@@ -133,7 +136,6 @@ import img13 from '../../assets/aipart/DSC07318.jpg';
 import img14 from '../../assets/aipart/DSC07327.jpg';
 import img15 from '../../assets/aipart/DSC07365.jpg';
 import img16 from '../../assets/aipart/DSC07372.jpg';
-import { title } from 'process';
 
 // 响应式数据
 const currentIndex = ref(0);
@@ -253,7 +255,7 @@ const touchMove = (e: TouchEvent) => {
 };
 
 // 打开照片预览
-function openPhotoPreview(photoObj, index) {
+function openPhotoPreview(photoObj: { url: string; alt: string }, index: number) {
   const previewContainer = document.createElement('div');
   previewContainer.className = 'photo-preview-overlay';
   
@@ -286,6 +288,13 @@ onMounted(() => {
   link.rel = 'stylesheet';
   link.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css';
   document.head.appendChild(link);
+  
+  nextTick(() => {
+    // 兜底：1.2s 后若仍未渲染，再尝试一次
+    setTimeout(() => renderAiPie(), 1200);
+    // 直接尝试一次，确保侧栏首次可见也能渲染
+    renderAiPie();
+  });
 });
 
 onBeforeUnmount(() => {
@@ -295,6 +304,123 @@ onBeforeUnmount(() => {
     timer = null;
   }
 });
+
+// 动态加载 ECharts（优先本地包，失败则CDN）
+async function loadECharts() {
+  try {
+    const mod = await import('echarts');
+    // 兼容不同打包形态
+    // @ts-ignore
+    return (mod && (mod.default || mod));
+  } catch (err) {
+    return await new Promise((resolve, reject) => {
+      const w = window as any;
+      if (w.echarts) return resolve(w.echarts);
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js';
+      script.onload = () => resolve((window as any).echarts);
+      script.onerror = reject;
+      document.body.appendChild(script);
+    });
+  }
+}
+
+async function renderAiPie() {
+  try {
+    const echarts = await loadECharts();
+    const el = document.getElementById('ai-pie-chart');
+    if (!el) return;
+    const tryInit = () => {
+      const rect = el.getBoundingClientRect();
+      if ((rect.width || el.clientWidth) === 0 || (rect.height || el.clientHeight) === 0) {
+        return false;
+      }
+      // 兜底最小高度
+      if (!el.style.height && !el.style.minHeight) {
+        el.style.minHeight = '300px';
+      }
+      const chart = echarts.init(el, undefined, { renderer: 'svg' });
+      const data = [
+        { name: '3D手势操控体验', value: 65 },
+        { name: 'AI科普小视频', value: 15 },
+        { name: '红色教育动画/故事', value: 10 },
+        { name: 'AI拼音/教学互动', value: 5 },
+        { name: '中医启蒙互动', value: 5 }
+      ];
+      chart.setOption({
+        tooltip: { trigger: 'item', formatter: '{b}: {c}% ({d}%)' },
+        legend: { bottom: 0 },
+        animation: false,
+        series: [{
+          name: '偏好占比',
+          type: 'pie',
+          radius: ['35%', '70%'],
+          roseType: 'area',
+          itemStyle: { borderRadius: 6 },
+          label: { formatter: '{b}\n{c}%' },
+          data
+        }]
+      });
+      const resize = () => chart.resize();
+      window.addEventListener('resize', resize);
+      // 首次主动触发一次
+      chart.resize();
+      return true;
+    };
+
+    // 若容器尺寸为 0，等待尺寸可用再初始化
+    if (!tryInit()) {
+      if ('ResizeObserver' in window) {
+        const ro = new ResizeObserver(() => {
+          if (tryInit()) {
+            ro.disconnect();
+          }
+        });
+        ro.observe(el);
+      } else {
+        // 兜底：下一帧重试
+        requestAnimationFrame(() => tryInit());
+      }
+    }
+  } catch (e) {
+    console.warn('ECharts 加载失败', e);
+  }
+}
+
+// 仅在区块进入视口时才渲染图表
+function observeAiPie() {
+  const target = document.getElementById('ai-pie-chart');
+  if (!target) return renderAiPie();
+  if (!('IntersectionObserver' in window)) return renderAiPie();
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        renderAiPie();
+        io.disconnect();
+      }
+    });
+  }, { rootMargin: '600px 0px' });
+  io.observe(target);
+}
+
+// 本地图片懒加载指令
+const vLazy = {
+  mounted(el, binding) {
+    const load = () => { el.src = binding.value; };
+    el.alt = el.alt || '';
+    el.decoding = 'async';
+    if (!('IntersectionObserver' in window)) return load();
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          load();
+          obs.disconnect();
+        }
+      });
+    }, { rootMargin: '200px 0px' });
+    obs.observe(el);
+  }
+};
 </script>
 
 <style scoped>
@@ -377,6 +503,16 @@ onBeforeUnmount(() => {
   gap: 30px;
   flex-wrap: wrap;
 }
+
+/* 主内容 + 侧栏布局 */
+.content-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 20px;
+  align-items: start;
+}
+.main-col { min-width: 0; }
+.sidebar { position: sticky; top: 90px; align-self: start; }
 
 /* 文本卡片样式 */
 .text-card {
@@ -670,6 +806,37 @@ onBeforeUnmount(() => {
     width: 100%;
     margin-bottom: 30px;
   }
+
+/* AI 科普知识栏 */
+.ai-knowledge {
+  margin-top: 30px;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  border: 1px solid #fee2e2;
+}
+.ai-knowledge .section-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.ai-knowledge .section-desc { color: #6b7280; margin-bottom: 12px; }
+.ai-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 16px; }
+.chart-wrap { background: #fff7f7; border-radius: 12px; padding: 8px; }
+.chart { width: 100%; height: 360px; }
+.extend-title { font-weight: 700; margin-bottom: 8px; }
+.extend-list { color: #374151; line-height: 1.7; }
+.extend-list ul { list-style: disc; margin-left: 20px; }
+@media (max-width: 900px) {
+  .ai-grid { grid-template-columns: 1fr; }
+  .chart { height: 300px; }
+}
+
+@media (max-width: 1100px) {
+  .content-grid { grid-template-columns: 1fr; }
+  .sidebar { position: static; }
+}
   
   .text-container {
     gap: 20px;

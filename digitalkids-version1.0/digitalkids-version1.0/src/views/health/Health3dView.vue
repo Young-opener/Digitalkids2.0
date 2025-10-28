@@ -95,9 +95,10 @@
   </script>
   
   <style scoped>
-  .health-view {
-    @apply min-h-screen bg-gradient-to-b from-gray-50 to-blue-50 flex flex-col;
-  }
+.health-view {
+  @apply min-h-screen flex flex-col;
+  background: linear-gradient(180deg, #eef6ff 0%, #e0f2fe 40%, #dbeafe 100%);
+}
   
   .health-main {
     @apply flex-1 pt-8 pb-16;
@@ -112,10 +113,10 @@
     @apply flex-1;
   }
   
-  .health-content {
-    @apply bg-white rounded-2xl shadow-lg border border-gray-100 p-8 mb-6;
-    box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.1), 0 5px 15px -5px rgba(0, 0, 0, 0.05);
-  }
+.health-content {
+  @apply bg-white rounded-2xl shadow-lg border border-gray-100 p-8 mb-6;
+  box-shadow: 0 10px 30px -5px rgba(99, 102, 241, 0.15), 0 5px 15px -5px rgba(96, 165, 250, 0.1);
+}
   
   .welcome-section {
     @apply bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-xl border-l-4 border-blue-500;

@@ -3,7 +3,7 @@
     <div class="nav-content">
       <div class="logo-section">
         <router-link to="/home" class="logo-link">
-          <img src="@/assets/智塑童程.png" alt="智塑童程" class="logo-image" />
+          <img :src="logoSrc" alt="智萌纪元" class="logo-image" @error="onLogoError" />
         </router-link>
       </div>
       <div class="search-section">
@@ -136,6 +136,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
+// @ts-ignore
 import SearchBox from "./SearchBox.vue";
 import {
   ArrowDown,
@@ -162,6 +163,18 @@ const isLoggedIn = ref(true);
 const userAvatar = ref('');
 const unreadMessages = ref(3);
 const isAdmin = ref(true);
+
+// 新品牌 Logo（放在 public/images/logo/zmjy-logo.png），失败时回退到旧资源
+const logoSrc = ref('/images/logo/zmjy-logo.png');
+// @ts-ignore - 图片模块类型声明可能缺失
+import oldLogo from '../assets/智塑童程.png';
+const onLogoError = (e: Event) => {
+  const img = e.target as HTMLImageElement;
+  if (img && img.src !== oldLogo) {
+    img.onerror = null;
+    img.src = oldLogo as unknown as string;
+  }
+};
 
 const checkUserRole = () => {
   const userInfo = localStorage.getItem('userInfo');
@@ -247,7 +260,7 @@ onMounted(() => {
   left: 50%;
   width: 0;
   height: 2px;
-  background: linear-gradient(90deg, #3b82f6, #6366f1);
+  background: linear-gradient(90deg, #06b6d4, #22c55e);
   transition: all 0.3s;
   transform: translateX(-50%);
   opacity: 0;
@@ -268,7 +281,7 @@ onMounted(() => {
 }
 
 .login-btn {
-  @apply px-5 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-sm font-medium rounded-full hover:shadow-lg transition-all;
+  @apply px-5 py-2 bg-gradient-to-r from-cyan-500 to-emerald-600 text-white text-sm font-medium rounded-full hover:shadow-lg transition-all;
   text-decoration: none;
   display: inline-block;
   text-align: center;
@@ -349,7 +362,7 @@ onMounted(() => {
 }
 
 .user-avatar {
-  @apply flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-r from-blue-400 to-indigo-500 text-white cursor-pointer transition-all;
+  @apply flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-r from-cyan-400 to-emerald-500 text-white cursor-pointer transition-all;
   box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
 }
 

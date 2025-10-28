@@ -170,9 +170,9 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { useAuthStore } from '@/stores/auth';
-import { showNotification } from '@/utils/notification';
-import { sendVerificationCode as apiSendVerificationCode, register as apiRegister } from '@/api/user';
+import { useAuthStore } from '../../stores/auth';
+import { showNotification } from '../../utils/notification';
+import { sendVerificationCode as apiSendVerificationCode, register as apiRegister } from '../../api/user';
 
 const router = useRouter();
 const authStore = useAuthStore();

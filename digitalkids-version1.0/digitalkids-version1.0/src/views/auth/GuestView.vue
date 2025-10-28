@@ -6,7 +6,7 @@
           <div class="logo-container">
             <div class="orbit-element"></div>
             <div class="logo w-24 h-24 animate-float">
-              <img src="@/assets/智塑童程.png" alt="智塑童程" class="w-full h-full object-contain" />
+              <img :src="brandLogo" alt="智萌纪元" class="w-full h-full object-contain" @error="onLogoError" />
             </div>
           </div>
         </div>
@@ -38,10 +38,19 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router'; 
-import LoadingAnimation from '@/components/LoadingAnimation.vue';
+// @ts-ignore
+import LoadingAnimation from '../../components/LoadingAnimation.vue';
 
 const router = useRouter();
 const showLoading = ref(false);
+const brandLogo = ref('/images/logo/zmjy-logo.png');
+const onLogoError = (e: Event) => {
+  const img = e.target as HTMLImageElement;
+  if (img) {
+    img.onerror = null;
+    img.src = brandLogo.value;
+  }
+};
 
 const handleGuestLogin = () => {
   showLoading.value = true;

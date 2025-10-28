@@ -10,7 +10,7 @@
           <div class="logo-container">
             <div class="orbit-element"></div>
             <div class="logo w-24 h-24 animate-float">
-              <img src="@/assets/智塑童程.png" alt="智塑童程" class="w-full h-full object-contain" />
+              <img :src="brandLogo" alt="智萌纪元" class="w-full h-full object-contain" style="mix-blend-mode:multiply" @error="onLogoError" />
             </div>
           </div>
         </div>
@@ -61,7 +61,7 @@
           
           <button 
             type="submit" 
-            class="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white py-3 rounded-full font-medium hover:opacity-90 transition"
+            class="w-full bg-gradient-to-r from-cyan-500 to-emerald-500 text-white py-3 rounded-full font-medium hover:opacity-90 transition"
             :disabled="loading"
           >
             {{ loading ? '重置中...' : '重置密码' }}
@@ -75,7 +75,9 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { showNotification } from '@/utils/notification';
+import { showNotification } from '../../utils/notification';
+// @ts-ignore
+import oldLogo from '../../assets/智塑童程.png';
 
 const router = useRouter();
 const route = useRoute();
@@ -85,6 +87,14 @@ const confirmPassword = ref('');
 const showPassword = ref(false);
 const showConfirmPassword = ref(false);
 const loading = ref(false);
+const brandLogo = ref('/images/logo/zmjy-logo.png');
+const onLogoError = (e: Event) => {
+  const img = e.target as HTMLImageElement;
+  if (img && img.src !== (oldLogo as unknown as string)) {
+    img.onerror = null;
+    img.src = oldLogo as unknown as string;
+  }
+};
 
 onMounted(() => {
   if (!route.query.phone) {
@@ -207,7 +217,7 @@ const handleReset = () => {
 }
 
 button[type="submit"] {
-  background: linear-gradient(135deg, #3B82F6 0%, #9333EA 100%);
+  background: linear-gradient(135deg, #06B6D4 0%, #22C55E 100%);
   transition: all 0.3s ease;
 }
 

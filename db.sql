@@ -1280,3 +1280,5 @@ CREATE TABLE respiratory (
                              update_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                              FOREIGN KEY (kid_id) REFERENCES kid(id)
 );
+
+-- （已移除）购物车表与测试数据，保持数据库为原始状态

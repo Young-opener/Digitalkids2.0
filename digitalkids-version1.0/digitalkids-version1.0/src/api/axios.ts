@@ -10,9 +10,16 @@ const api = axios.create({
 // 请求拦截器
 api.interceptors.request.use(
   config => {
-    const noAuthUrls = ['/user/login', '/user/sendMsg', '/user/register'];
+    const noAuthUrls = [
+      '/user/login',
+      '/user/sendMsg',
+      '/user/register',
+      '/parentingEncy/search',
+      '/parentingEncy/search/stage',
+      '/parentingEncyclopedia'
+    ];
     const isNoAuthUrl = noAuthUrls.some(url => config.url?.includes(url));
-    
+
     if (isNoAuthUrl) {
       if (config.headers && 'Authorization' in config.headers) {
         delete config.headers.Authorization;
@@ -32,7 +39,7 @@ api.interceptors.request.use(
       } else {
         console.warn('未找到token');
       }
-    }    
+    }
     return config;
   },
   error => {
@@ -47,7 +54,7 @@ api.interceptors.response.use(
       const errorMsg = response.data.msg || '请求失败';
       if (errorMsg.includes('认证失败')) {
         ElMessage.error('登录已过期，请重新登录');
-        localStorage.removeItem('token'); 
+        localStorage.removeItem('token');
         router.push('/login');
       }
       return Promise.reject(new Error(errorMsg));
@@ -55,7 +62,11 @@ api.interceptors.response.use(
     return response.data;
   },
   error => {
-    ElMessage.error('网络请求异常，请稍后再试');
+    // 只对需要认证的接口显示错误提示
+    if (error.response && error.response.status === 500) {
+      console.error('API请求失败:', error.config.url, error.message);
+      // 不显示全局错误提示，由具体页面处理
+    }
     return Promise.reject(error);
   }
 );

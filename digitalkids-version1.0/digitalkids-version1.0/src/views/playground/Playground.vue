@@ -37,6 +37,24 @@
             <div class="card-border"></div>
           </div>
 
+        <!-- 中医科普（移动到第三个） -->
+        <div class="feature-card tilt-card"
+          @mouseenter="startTiltEffect($event)"
+          @mouseleave="stopTiltEffect($event)"
+          @mousemove="handleTiltMove($event)"
+        >
+          <div class="card-icon">
+            <img src="https://img.icons8.com/color/96/000000/yin-yang.png" alt="TCM" class="w-16 h-16">
+          </div>
+          <h3 class="card-title">中医科普</h3>
+          <p class="card-description">学习中医体质与舌诊基础，查看示例与权威科普视频，理解“望舌知健康”。</p>
+          <router-link to="/playground/tcm" class="card-link">
+            进入中医科普
+            <i class="fas fa-chevron-right ml-1"></i>
+          </router-link>
+          <div class="card-border"></div>
+        </div>
+
             <div class="feature-card tilt-card"
             @mouseenter="startTiltEffect($event)"
             @mouseleave="stopTiltEffect($event)"
@@ -79,15 +97,16 @@
             <div class="card-icon">
               <img src="https://img.icons8.com/color/96/000000/joystick.png" alt="Controller" class="w-16 h-16">
             </div>
-            <h3 class="card-title">3D手势控制游戏</h3>
-            <p class="card-description">锻炼孩子的左右手协调控制，探索几何体，提升空间感知能力</p>
-            <a href="/playground/controller.html" class="card-link">
-              开始游戏
+            <h3 class="card-title">3D空间几何互动</h3>
+            <p class="card-description">在线探索三维几何体、旋转与截面观察，提升空间感知与操作能力</p>
+            <a href="https://www.geogebra.org/3d" class="card-link" target="_blank" rel="noopener noreferrer">
+              打开交互
               <i class="fas fa-chevron-right ml-1"></i>
             </a>
             <div class="card-border"></div>
           </div>
 
+        <!-- 新增：儿童教育板块入口（内部页面） -->
           <div class="feature-card tilt-card"
             @mouseenter="startTiltEffect($event)"
             @mouseleave="stopTiltEffect($event)"
@@ -96,14 +115,70 @@
             <div class="card-icon">
               <img src="https://img.icons8.com/color/96/000000/idea.png" alt="Idea" class="w-16 h-16">
             </div>
-            <h3 class="card-title">更多精彩敬请期待</h3>
-            <p class="card-description">我们正在开发更多互动体验，帮助孩子全面发展认知能力</p>
-            <a href="#" class="card-link disabled">
-              即将推出
-              <i class="fas fa-chevron-right ml-1"></i>
-            </a>
+          <h3 class="card-title">儿童教育板块</h3>
+          <p class="card-description">精选启蒙课程与趣味实践：识字拼音、数学思维、科学小实验、安全常识等，一站式学习与练习。</p>
+          <router-link to="/playground/education" class="card-link">
+            进入学习
+            <i class="fas fa-chevron-right ml-1"></i>
+          </router-link>
             <div class="card-border"></div>
           </div>
+
+        <!-- 新增：编程启蒙（Scratch） -->
+        <div class="feature-card tilt-card"
+          @mouseenter="startTiltEffect($event)"
+          @mouseleave="stopTiltEffect($event)"
+          @mousemove="handleTiltMove($event)"
+        >
+          <div class="card-icon">
+            <img src="https://img.icons8.com/color/96/000000/source-code.png" alt="Code" class="w-16 h-16">
+          </div>
+          <h3 class="card-title">编程启蒙</h3>
+          <p class="card-description">通过图形化编程创作动画与小游戏，培养计算思维与创造力。</p>
+          <a href="https://scratch.mit.edu/explore/projects/games/" class="card-link" target="_blank" rel="noopener noreferrer">
+            打开 Scratch 游戏区
+            <i class="fas fa-chevron-right ml-1"></i>
+          </a>
+          <div class="card-border"></div>
+        </div>
+
+        
+
+        <!-- 新增：音乐与节奏创作（Chrome Music Lab） -->
+        <div class="feature-card tilt-card"
+          @mouseenter="startTiltEffect($event)"
+          @mouseleave="stopTiltEffect($event)"
+          @mousemove="handleTiltMove($event)"
+        >
+          <div class="card-icon">
+            <img src="https://img.icons8.com/color/96/000000/musical-notes.png" alt="Music" class="w-16 h-16">
+          </div>
+          <h3 class="card-title">音乐与节奏创作</h3>
+          <p class="card-description">用可视化实验探索声音与节奏，进行趣味音乐创作。</p>
+          <a href="https://musiclab.chromeexperiments.com/Experiments" class="card-link" target="_blank" rel="noopener noreferrer">
+            打开 Music Lab
+            <i class="fas fa-chevron-right ml-1"></i>
+          </a>
+          <div class="card-border"></div>
+        </div>
+
+        <!-- 新增：安全与应急演练（Ready Kids） -->
+        <div class="feature-card tilt-card"
+          @mouseenter="startTiltEffect($event)"
+          @mouseleave="stopTiltEffect($event)"
+          @mousemove="handleTiltMove($event)"
+        >
+          <div class="card-icon">
+            <img src="https://img.icons8.com/color/96/000000/shield.png" alt="Safety" class="w-16 h-16">
+          </div>
+          <h3 class="card-title">安全与应急演练</h3>
+          <p class="card-description">通过小游戏学习应急准备与安全知识，强化自我保护意识。</p>
+          <a href="https://www.ready.gov/kids/games" class="card-link" target="_blank" rel="noopener noreferrer">
+            进入安全练习
+            <i class="fas fa-chevron-right ml-1"></i>
+          </a>
+          <div class="card-border"></div>
+        </div>
         </div>
       </div>
     </section>
@@ -147,14 +222,14 @@ onMounted(() => {
 <style scoped>
 .playground-container {
   min-height: 100vh;
-  background-color: #f9fafb;
+  background: linear-gradient(135deg, #eef6ff 0%, #e0f2fe 40%, #dbeafe 100%);
 }
 
 .hero-section {
   padding: 5rem 0 3rem;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+  background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 50%, #bfdbfe 100%);
 }
 
 .hero-content {
@@ -237,9 +312,9 @@ onMounted(() => {
 
 .feature-card {
   padding: 2rem;
-  background: white;
+  background: linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(240,244,255,0.94) 100%);
   border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 10px 28px rgba(99,102,241,0.08);
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
@@ -247,6 +322,7 @@ onMounted(() => {
   min-height: 320px;
   display: flex;
   flex-direction: column;
+  border: 1px solid rgba(99,102,241,0.12);
 }
 
 .feature-card:hover {
@@ -266,7 +342,7 @@ onMounted(() => {
   width: 64px;
   height: 64px;
   border-radius: 16px;
-  background: rgba(219, 234, 254, 0.4);
+  background: rgba(59, 130, 246, 0.12);
 }
 
 .card-title {

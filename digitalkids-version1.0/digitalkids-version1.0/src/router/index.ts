@@ -6,6 +6,8 @@ import HealthView from '../views/health/HealthView.vue'
 import PlaygroundView from '../views/playground/Playground.vue'
 import AdminDashboard from '../views/administrator/ad_main.vue'
 import AiKnowledge from '@/views/playground/AiKnowledge.vue';
+import Education from '@/views/playground/Education.vue';
+import TCM from '@/views/playground/TCM.vue';
 
 const routes = [ // 路由配置
   {
@@ -61,11 +63,11 @@ const routes = [ // 路由配置
   },
   {
     path: '/health/3d',
-    name: 'health3d',
     component: () => import('@/views/health/Health3dView.vue'),
     children: [
       {
         path: '',
+        name: 'health3d',
         component: () => import('@/views/health/model/HealthModelView.vue')
       }
     ]
@@ -181,10 +183,22 @@ const routes = [ // 路由配置
     component: PlaygroundView,
     meta: { requiresAuth: false },
   },
-      {
+  {
     path: '/playground/ai-knowledge',
     name: 'ai-knowledge',
-    component:AiKnowledge,
+    component: AiKnowledge,
+    meta: { requiresAuth: false },
+  },
+  {
+    path: '/playground/education',
+    name: 'Education',
+    component: Education,
+    meta: { requiresAuth: false },
+  },
+  {
+    path: '/playground/tcm',
+    name: 'TCM',
+    component: TCM,
     meta: { requiresAuth: false },
   },
   {

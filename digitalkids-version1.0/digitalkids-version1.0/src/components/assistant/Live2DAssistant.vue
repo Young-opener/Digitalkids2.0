@@ -158,8 +158,75 @@
     </div>
     
     <div class="live2d-model-container" @click="toggleChat">
-      <canvas ref="live2dCanvas" class="live2d-canvas"></canvas>
-      <div v-if="modelError || isLoading" class="model-error">
+      <div v-if="useRobotImage" class="robot-avatar" aria-label="AI Robot Agent">
+        <img v-if="realImageUrl" :src="realImageUrl" alt="AI Robot Agent" class="robot-photo" @error="realImageUrl=''"/>
+        <template v-else>
+        <svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- glossy white shell -->
+            <radialGradient id="shell" cx="40%" cy="30%" r="80%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="60%" stop-color="#eef2ff"/>
+              <stop offset="100%" stop-color="#dbeafe"/>
+            </radialGradient>
+            <!-- visor glass -->
+            <linearGradient id="visor" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#0ea5e9"/>
+              <stop offset="100%" stop-color="#1e293b"/>
+            </linearGradient>
+            <!-- blue accent -->
+            <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#60a5fa"/>
+              <stop offset="100%" stop-color="#6366f1"/>
+            </linearGradient>
+            <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="2" result="b"/>
+              <feMerge>
+                <feMergeNode in="b"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- head (more rounded, glossy) -->
+          <rect x="50" y="28" width="120" height="84" rx="36" fill="url(#shell)" stroke="#c7d2fe" stroke-width="3"/>
+          <!-- ear pods -->
+          <circle cx="50" cy="70" r="10" fill="#93c5fd"/>
+          <circle cx="170" cy="70" r="10" fill="#93c5fd"/>
+          <!-- visor glass -->
+          <rect x="68" y="50" width="84" height="40" rx="14" fill="url(#visor)"/>
+          <!-- eyes (blink animation) -->
+          <g class="eyes" filter="url(#softGlow)">
+            <rect class="eye blink" x="86" y="62" width="12" height="12" rx="4" fill="#7dd3fc"/>
+            <rect class="eye blink" x="122" y="62" width="12" height="12" rx="4" fill="#7dd3fc"/>
+          </g>
+          <!-- cheek blush -->
+          <ellipse cx="82" cy="78" rx="7" ry="4" fill="#fecaca" opacity="0.6"/>
+          <ellipse cx="138" cy="78" rx="7" ry="4" fill="#fecaca" opacity="0.6"/>
+          <!-- smile -->
+          <path d="M90 84 Q110 94 130 84" stroke="#38bdf8" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+          <!-- shoulders + chest (upper body only) -->
+          <path d="M56 118 Q110 98 164 118 L164 148 Q110 160 56 148 Z" fill="url(#accent)"/>
+          <circle cx="110" cy="134" r="12" fill="#e2e8f0"/>
+          <!-- right hand waving -->
+          <g class="hand wave" transform="translate(164,118)">
+            <rect x="0" y="-6" width="24" height="12" rx="6" fill="#93c5fd"/>
+            <circle cx="24" cy="0" r="7" fill="#60a5fa"/>
+          </g>
+          <!-- left hand static -->
+          <g transform="translate(56,118)">
+            <rect x="-24" y="-6" width="24" height="12" rx="6" fill="#93c5fd"/>
+            <circle cx="-24" cy="0" r="7" fill="#60a5fa"/>
+          </g>
+
+          <!-- soft base glow -->
+          <ellipse cx="110" cy="170" rx="42" ry="8" fill="#93c5fd" opacity="0.25"/>
+        </svg>
+        </template>
+      </div>
+      <canvas v-else ref="live2dCanvas" class="live2d-canvas"></canvas>
+      <div v-if="!useRobotImage && (modelError || isLoading)" class="model-error">
         <div class="default-avatar">
           <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
           </svg>
@@ -230,6 +297,9 @@ const quickActions = [
 let app: any = null;
 let model: any = null;
 
+const useRobotImage = ref(false);
+const realImageUrl = ref('');
+
 const checkResourceExists = async (url: string): Promise<boolean> => {
   try {
     const response = await fetch(url, { method: 'HEAD' });
@@ -243,9 +313,28 @@ const toggleExpand = () => {
   isExpanded.value = !isExpanded.value;
 };
 
+// 无需外部资源，使用内联SVG 机器人
+
 onMounted(async () => {
-  loadScripts();
   initSpeechRecognition();
+  // 尝试优先使用真实照片/渲染图
+  if (useRobotImage.value) {
+    const realCandidates = [
+      '/images/ai-agent-real.webp',
+      '/images/ai-agent-real.png',
+      '/images/ai-agent.png',
+      '/images/robot-real.webp',
+      '/images/robot-real.png',
+      '/images/robot-real.jpg'
+    ];
+    for (const c of realCandidates) {
+      // eslint-disable-next-line no-await-in-loop
+      if (await checkResourceExists(c)) { realImageUrl.value = c; break; }
+    }
+  }
+  if (!useRobotImage.value) {
+    loadScripts();
+  }
   if (messages.value.length > 0) {
     const welcomeMsg = messages.value[0].text;
     generateAndPlayAudio(welcomeMsg);
@@ -259,6 +348,7 @@ onUnmounted(() => {
   }
   stopListening();
   recognition.value = null;
+  
 });
 
 watch(messages, () => {
@@ -411,6 +501,8 @@ const loadScripts = () => {
       }
     });
 };
+
+// 3D 加载相关已移除，回退为图片/SVG 方案
 
 const addMessage = (message: {
   text: string;
@@ -1012,6 +1104,57 @@ const checkForNavigationCommand = (text: string) => {
   width: 100%;
   height: 100%;
   transform: scale(1.2);
+}
+
+.robot-avatar {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 6px 16px rgba(59,130,246,0.25));
+  animation: float 6s ease-in-out infinite;
+}
+
+.robot-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 16px;
+}
+
+.robot-3d {
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  background: radial-gradient(120px 90px at 60% 20%, rgba(255,255,255,.6), rgba(99,102,241,.12)),
+              linear-gradient(180deg, rgba(240,249,255,.8), rgba(180,198,252,.4));
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* eyes blink */
+.blink {
+  animation: blink 3.2s infinite;
+  transform-origin: center;
+}
+@keyframes blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.2); }
+}
+
+/* waving hand */
+.hand.wave {
+  animation: wave 2.2s ease-in-out infinite;
+  transform-origin: 0 0;
+}
+@keyframes wave {
+  0%, 100% { transform: translate(164px,118px) rotate(0deg); }
+  50% { transform: translate(164px,118px) rotate(-12deg); }
 }
 
 .model-error {

@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -25,7 +26,6 @@ import java.util.List;
 @RequestMapping("/cart")
 public class CartController {
 
-
     @Autowired
     private UserService userService;
 
@@ -34,6 +34,7 @@ public class CartController {
 
     /**
      * 给购物车加入商品
+     * 
      * @param cartItem
      * @param request
      * @return
@@ -41,18 +42,20 @@ public class CartController {
     @PostMapping
     @AuthCheck(mustRole = UserConstant.DEFAULT_ROLE)
     public Result<List<CartItem>> addProductForCart(@RequestBody CartItem cartItem,
-                                    HttpServletRequest request) {
+            HttpServletRequest request) {
         User loginUser = userService.getLoginUser(request);
         if (loginUser == null) {
             return Result.error(ResultErrorEnum.NOT_LOGIN_USER.getMessage());
         }
 
         String userCartKey = RedisKeyUtil.getUserCartKey(String.valueOf(loginUser.getId()));
-        return cartService.addCart(userCartKey, cartItem.getProductId(), cartItem.getQuantity(), cartItem.getIsSelected());
+        return cartService.addCart(userCartKey, cartItem.getProductId(), cartItem.getQuantity(),
+                cartItem.getIsSelected());
     }
 
     /**
      * 更新购物车商品
+     * 
      * @param cartItem
      * @param request
      * @return
@@ -60,17 +63,19 @@ public class CartController {
     @PutMapping
     @AuthCheck(mustRole = UserConstant.DEFAULT_ROLE)
     public Result<List<CartItem>> updateProductForCart(@RequestBody CartItem cartItem,
-                                       HttpServletRequest request) {
+            HttpServletRequest request) {
         User loginUser = userService.getLoginUser(request);
         if (loginUser == null) {
             return Result.error(ResultErrorEnum.NOT_LOGIN_USER.getMessage());
         }
         String userCartKey = RedisKeyUtil.getUserCartKey(String.valueOf(loginUser.getId()));
-        return cartService.updateCart(userCartKey, cartItem.getProductId(), cartItem.getQuantity(), cartItem.getIsSelected());
+        return cartService.updateCart(userCartKey, cartItem.getProductId(), cartItem.getQuantity(),
+                cartItem.getIsSelected());
     }
 
     /**
      * 删除购物车商品
+     * 
      * @param productId
      * @param request
      * @return
@@ -78,7 +83,7 @@ public class CartController {
     @DeleteMapping("/{productId}")
     @AuthCheck(mustRole = UserConstant.DEFAULT_ROLE)
     public Result<List<CartItem>> deleteProductForCart(@PathVariable Integer productId,
-                                                       HttpServletRequest request) {
+            HttpServletRequest request) {
         User loginUser = userService.getLoginUser(request);
         if (loginUser == null) {
             return Result.error(ResultErrorEnum.NOT_LOGIN_USER.getMessage());
@@ -89,6 +94,7 @@ public class CartController {
 
     /**
      * 购物车商品全选
+     * 
      * @param request
      * @return
      */
@@ -105,6 +111,7 @@ public class CartController {
 
     /**
      * 购物车商品全不选
+     * 
      * @param request
      * @return
      */
@@ -121,11 +128,13 @@ public class CartController {
 
     /**
      * 获得购物车列表
+     * 
      * @param request
      * @return
      */
     @GetMapping("/list")
-    public Result<List<CartItem>> getListCartItems (HttpServletRequest request) {
+    @AuthCheck(mustRole = UserConstant.DEFAULT_ROLE)
+    public Result<List<CartItem>> getListCartItems(HttpServletRequest request) {
         User loginUser = userService.getLoginUser(request);
         if (loginUser == null) {
             return Result.error(ResultErrorEnum.NOT_LOGIN_USER.getMessage());

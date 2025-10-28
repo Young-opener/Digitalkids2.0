@@ -320,10 +320,10 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { getProductById } from '@/api/product';
-import { addComment, like } from '@/api/encyclopedia';
-import { showNotification } from '@/utils/notification';
-import { useAuthStore } from '@/stores/auth';
+import { getProductById as getProductDetail } from '../../api/product';
+import { addComment, like } from '../../api/encyclopedia';
+import { showNotification } from '../../utils/notification';
+import { useAuthStore } from '../../stores/auth';
 
 const route = useRoute();
 const router = useRouter();
@@ -346,7 +346,7 @@ const searchQuery = ref('');
 const fetchProductData = async () => {
   loading.value = true;
   try {
-    const response = await getProductById(parseInt(productId.value));
+    const response = await getProductDetail(parseInt(productId.value));
     if (response.code === 1 && response.data) {
       product.value = response.data;
       parseProductImages();
